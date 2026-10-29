@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BarList } from '../components/charts/Charts';
+import { DonutChart, SERIES_COLORS, foldSlices } from '../components/charts/Charts';
 import { Icon } from '../components/icons';
 import { Card, Empty, ErrorBox, Loading, Notice, PageHead } from '../components/ui';
 import { api } from '../lib/api';
@@ -32,7 +32,7 @@ export function Feedback() {
       {error ? <ErrorBox message={error} /> : loading && !data ? <Loading /> : (
         <div className="grid two">
           <Card title="By category" subtitle={`${data?.length ?? 0} submissions in ${monthTitle(month)}`}>
-            {counts.length ? <BarList caption="Feedback by category" color="var(--series-1)" rows={counts.sort((a, b) => b.value - a.value)} /> : <Empty>No feedback this month.</Empty>}
+            {counts.length ? <DonutChart caption="Feedback by category" centerLabel="submissions" slices={foldSlices(counts.map((c) => ({ key: c.label, label: c.label, value: c.value })), SERIES_COLORS)} /> : <Empty>No feedback this month.</Empty>}
           </Card>
           <Card title="Submissions" actions={
             <select className="select" value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Filter by category">

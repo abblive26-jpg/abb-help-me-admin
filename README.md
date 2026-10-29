@@ -16,6 +16,8 @@ The database enforces these roles: a viewer's request to delete something is ref
 ## What staff can and cannot see
 
 - **Wellbeing** is shown only as anonymous totals: weekly mood mix, tagged factors, low-day share by role and experience band.
+  **Daily mood & roles** adds the day-by-day picture, a view for each role (interns, engineers, operations and so on) and a
+  role-by-week heatmap.
   Any group of fewer than 5 people is withheld. **No one's individual check-ins can be opened.** The app promises employees
   this, and wellbeing data is special-category personal data under GDPR.
 - **Posts and comments** are listed without their author. "Reveal author" shows who wrote one, asks for a reason, and records
@@ -30,6 +32,11 @@ The database enforces these roles: a viewer's request to delete something is ref
 In Supabase → **SQL Editor**, run these two files from the app project (`ABBHELPME/supabase/`):
 1. `setup.sql` again, all of it. It is safe to re-run, and its last section adds the admin functions.
 2. `seed_admin_users.sql`. This creates the two staff accounts above (edit the passwords in the file first if you like).
+
+**Optional demo data for the wellbeing charts.** With only a handful of real users every group is under 5 people, so the
+mood screens stay blank by design. To see them working, run `seed_demo_wellbeing.sql` (same folder): it adds 84 demo accounts
+across 12 roles with about 60 days of made-up check-ins. It adds no posts and the accounts cannot sign in. Remove it before real
+use with `delete from auth.users where email like 'demo.%@outlook.com';`.
 
 ### 2. Run it on your computer (optional)
 ```bash
@@ -66,6 +73,12 @@ After changing environment variables on Vercel, redeploy: they are built into th
 ### 4. First sign-in
 Sign in as the admin, open **Account → Change password**, and do the same for the viewer account.
 
+## Look and feel
+- Light, dark or match-the-device: the three buttons at the top right (the choice is remembered in the browser).
+- The menu button at the top left collapses the sidebar on a computer and opens it as a drawer on a phone.
+- Pie charts show shares (mood mix, posts by type, members by role, feedback by category); each has a legend, hover details
+  and a "View as table" fallback. Pies with many slices fold the smallest into "Other".
+
 ## Security notes
 - Only the Supabase **anon** key is used. It grants nothing by itself: every screen calls a database function that checks the
   caller's staff role first. Never put the `service_role` key in this project or in Vercel.
@@ -73,6 +86,8 @@ Sign in as the admin, open **Account → Change password**, and do the same for 
 - `vercel.json` sets strict security headers: a content security policy limited to your Supabase project, no framing,
   no referrer and `noindex`.
 - To give a real person staff access, or remove it, see the commented lines at the bottom of `seed_admin_users.sql`.
+- The smallest group the dashboard will show is set by `wellbeing_k()` in `setup.sql` (5). Do not lower it for real use: with a
+  group of one, an "average" is one person's private check-in.
 - Suspending a user signs them out, blocks sign-in and cuts off all content immediately. Deleting a user removes their account
   and everything they created, and cannot be undone.
 

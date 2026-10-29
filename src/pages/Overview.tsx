@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LineChart } from '../components/charts/Charts';
+import { DonutChart, LineChart, SERIES_COLORS, foldSlices } from '../components/charts/Charts';
 import { Card, ErrorBox, Kpi, Loading, PageHead, Seg } from '../components/ui';
 import { api } from '../lib/api';
 import { num } from '../lib/format';
+import { KINDS, ROLES, label } from '../lib/labels';
 import { useLoad } from '../lib/useLoad';
 
 const shortDay = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -12,6 +13,7 @@ export function Overview() {
   const [days, setDays] = useState(30);
   const o = useLoad(() => api.overview());
   const a = useLoad(() => api.activity(days), [days]);
+  const b = useLoad(() => api.breakdowns(days), [days]);
   const v = o.data;
 
   return (
@@ -52,6 +54,20 @@ export function Overview() {
             ]} />
         )}
       </Card>
+      <div className="grid two">
+        <Card title="Posts by type" subtitle={`New posts in the last ${days} days`}>
+          {b.error ? <ErrorBox message={b.error} /> : !b.data ? <Loading /> : (
+            <DonutChart caption="Posts by type" centerLabel="posts"
+              slices={foldSlices(Object.entries(b.data.posts_by_kind).map(([k, v]) => ({ key: k, label: label(KINDS, k), value: v })), SERIES_COLORS)} />
+          )}
+        </Card>
+        <Card title="Members by role" subtitle="Everyone with an account">
+          {b.error ? <ErrorBox message={b.error} /> : !b.data ? <Loading /> : (
+            <DonutChart caption="Members by role" centerLabel="members"
+              slices={foldSlices(Object.entries(b.data.members_by_role).map(([k, v]) => ({ key: k, label: label(ROLES, k), value: v })), SERIES_COLORS)} />
+          )}
+        </Card>
+      </div>
     </>
   );
 }

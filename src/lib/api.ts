@@ -26,6 +26,20 @@ export interface Wellbeing {
   sessions?: Record<string, number>;
 }
 
+export interface MoodDay {
+  day: string; people: number; checkins: number; great: number | null; okay: number | null; not_great: number | null; struggling: number | null;
+  avg: number | null; low_share: number | null; suppressed: boolean;
+}
+export interface MoodRole {
+  role: string; people: number; members: number; checkins: number; great: number | null; okay: number | null; not_great: number | null;
+  struggling: number | null; avg: number | null; low_share: number | null; suppressed: boolean;
+}
+export interface MatrixCell { role: string; week: string; people: number; avg: number | null; low_share: number | null; suppressed: boolean }
+export interface Breakdowns {
+  posts_by_kind: Record<string, number>; members_by_role: Record<string, number>; members_by_experience: Record<string, number>;
+  feedback_by_category: Record<string, number>; reports_by_status: { hidden: number; open: number };
+}
+
 export interface UserRow {
   id: string; email: string; display_name: string | null; role: string | null; experience: string | null;
   created_at: string; last_sign_in_at: string | null; suspended: boolean; staff_role: StaffRole | null;
@@ -69,6 +83,13 @@ export const api = {
   overview: () => rpc<Overview>('admin_overview'),
   activity: (days: number) => rpc<ActivityDay[]>('admin_activity', { p_days: days }),
   wellbeing: (days: number) => rpc<Wellbeing>('admin_wellbeing', { p_days: days }),
+  moodDaily: async (days: number, role: string) =>
+    (await rpc<MoodDay[]>('admin_mood_daily', { p_days: days, p_role: role })).map((d) => ({ ...d, avg: d.avg == null ? null : Number(d.avg) })),
+  moodRoles: async (days: number) =>
+    (await rpc<MoodRole[]>('admin_mood_roles', { p_days: days })).map((d) => ({ ...d, avg: d.avg == null ? null : Number(d.avg) })),
+  moodMatrix: async (weeks: number) =>
+    (await rpc<MatrixCell[]>('admin_mood_matrix', { p_weeks: weeks })).map((d) => ({ ...d, avg: d.avg == null ? null : Number(d.avg) })),
+  breakdowns: (days: number) => rpc<Breakdowns>('admin_breakdowns', { p_days: days }),
   users: (search: string, limit: number, offset: number) =>
     rpc<UserRow[]>('admin_users', { p_search: search, p_limit: limit, p_offset: offset }),
   posts: (search: string, kind: string, reportedOnly: boolean, limit: number, offset: number) =>

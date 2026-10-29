@@ -122,9 +122,11 @@ export function LineChart({ data, series, height = 240, caption, xLabel }: {
 }
 
 /* ------------------------------------------------------------------ 100% stacked bars */
-export function StackedBars({ data, series, height = 220, caption, xLabel, footer }: {
+export function StackedBars({ data, series, height = 220, caption, xLabel, footer, emptyNote }: {
   data: Record<string, number | string>[]; series: Series[]; height?: number; caption: string;
   xLabel: (row: Record<string, number | string>) => string; footer?: (row: Record<string, number | string>) => ReactNode;
+  /** Shown for a bar with no data, e.g. a day withheld because too few people took part. */
+  emptyNote?: string;
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
@@ -152,6 +154,7 @@ export function StackedBars({ data, series, height = 220, caption, xLabel, foote
           return (
             <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
               <rect x={pad.l + slot * i} y={pad.t} width={slot} height={ih} fill="transparent" />
+              {!totals[i] ? <rect x={cx - bw / 2} y={pad.t + ih - 5} width={bw} height={5} rx={2} fill="var(--border-strong)" /> : null}
               {series.map((s, si) => {
                 const v = Number(d[s.key]) || 0;
                 if (!totals[i] || !v) return null;
@@ -170,11 +173,12 @@ export function StackedBars({ data, series, height = 220, caption, xLabel, foote
       {hover != null ? (
         <div className="tooltip" style={{ left: pad.l + slot * hover + slot / 2, top: 36 }}>
           <b>{xLabel(data[hover])}</b>
-          {series.map((s) => {
+          {!totals[hover] && emptyNote ? <div className="row"><span>{emptyNote}</span></div> : null}
+          {totals[hover] ? series.map((s) => {
             const v = Number(data[hover][s.key]) || 0;
             return <div className="row" key={s.key}><i className="swatch" style={{ background: s.color }} /><span>{s.label}</span>
               <span>{totals[hover] ? Math.round((v / totals[hover]) * 100) : 0}% ({v})</span></div>;
-          })}
+          }) : null}
           {footer ? <div className="row" style={{ marginTop: 4 }}>{footer(data[hover])}</div> : null}
         </div>
       ) : null}
@@ -198,6 +202,99 @@ export function BarList({ rows, color, format = (v) => String(v), max, caption }
           <span className="val">{format(r.value)}</span>
         </div>
       ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ donut (pie) */
+export interface Slice { key: string; label: string; value: number; color: string }
+
+/** Keeps the largest slices and folds the rest into "Other", so a pie never has more slices than can be told apart. */
+export function foldSlices(items: { key: string; label: string; value: number }[], colors: string[], max = 6): Slice[] {
+  const sorted = [...items].filter((i) => i.value > 0).sort((a, b) => b.value - a.value);
+  const head = sorted.slice(0, sorted.length > max ? max - 1 : max);
+  const rest = sorted.slice(head.length);
+  const out: Slice[] = head.map((i, n) => ({ ...i, color: colors[n % colors.length] }));
+  if (rest.length) out.push({ key: 'other', label: 'Other', value: rest.reduce((n, r) => n + r.value, 0), color: 'var(--axis)' });
+  return out;
+}
+
+export const SERIES_COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)', 'var(--series-5)', 'var(--series-6)', 'var(--series-7)', 'var(--series-8)'];
+
+export function DonutChart({ slices, caption, centerLabel = 'Total', size = 190 }: { slices: Slice[]; caption: string; centerLabel?: string; size?: number }) {
+  const [hover, setHover] = useState<string | null>(null);
+  const total = slices.reduce((n, s) => n + s.value, 0);
+  if (!total) return <div className="empty">Nothing to show yet.</div>;
+  const r = size / 2 - 20;
+  const c = 2 * Math.PI * r;
+  const gap = slices.length > 1 ? 2 : 0;
+  let acc = 0;
+  const active = slices.find((s) => s.key === hover);
+  return (
+    <div className="donut">
+      <div className="donut-plot" style={{ width: size, height: size }}>
+        <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={caption}>
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--surface-2)" strokeWidth={26} />
+          {slices.map((s) => {
+            const len = (s.value / total) * c;
+            const shown = Math.max(0, len - gap);
+            const el = (
+              <circle key={s.key} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={s.color} strokeWidth={hover === s.key ? 30 : 26}
+                strokeDasharray={`${shown} ${c - shown}`} strokeDashoffset={-acc}
+                transform={`rotate(-90 ${size / 2} ${size / 2})`} opacity={hover && hover !== s.key ? 0.45 : 1}
+                onMouseEnter={() => setHover(s.key)} onMouseLeave={() => setHover(null)} />
+            );
+            acc += len;
+            return el;
+          })}
+        </svg>
+        <div className="donut-center" aria-hidden>
+          <b>{(active ? active.value : total).toLocaleString('en-GB')}</b>
+          <span>{active ? `${active.label} · ${Math.round((active.value / total) * 100)}%` : centerLabel}</span>
+        </div>
+      </div>
+      <ul className="donut-legend">
+        {slices.map((s) => (
+          <li key={s.key} onMouseEnter={() => setHover(s.key)} onMouseLeave={() => setHover(null)} className={hover === s.key ? 'on' : undefined}>
+            <i className="swatch" style={{ background: s.color }} /><span>{s.label}</span>
+            <span className="num">{s.value.toLocaleString('en-GB')}<span className="muted"> · {Math.round((s.value / total) * 100)}%</span></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ heatmap */
+export function Heatmap({ rows, cols, cell, caption, legend }: {
+  rows: { id: string; label: string }[]; cols: { id: string; label: string }[];
+  cell: (row: string, col: string) => { value: number | null; text: string; title: string };
+  caption: string; legend: ReactNode;
+}) {
+  return (
+    <div>
+      <div className="heat" role="table" aria-label={caption} style={{ gridTemplateColumns: `minmax(120px, 170px) repeat(${cols.length}, minmax(44px, 1fr))` }}>
+        <div role="row" style={{ display: 'contents' }}>
+          <div />
+          {cols.map((c) => <div key={c.id} className="heat-col" role="columnheader">{c.label}</div>)}
+        </div>
+        {rows.map((r) => (
+          <div key={r.id} role="row" style={{ display: 'contents' }}>
+            <div className="heat-row" role="rowheader">{r.label}</div>
+            {cols.map((c) => {
+              const x = cell(r.id, c.id);
+              const pct = x.value == null ? 0 : Math.min(100, Math.round((x.value / 50) * 100));
+              return (
+                <div key={c.id} role="cell" title={x.title} className={`heat-cell${x.value == null ? ' none' : ''}`}
+                  style={x.value == null ? undefined : { background: `color-mix(in srgb, var(--mood-struggling) ${Math.min(80, pct)}%, var(--surface))`, color: pct > 50 ? '#fff' : 'var(--text)' }}>
+                  {x.text}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      <div className="legend" style={{ marginTop: 10 }}>{legend}</div>
     </div>
   );
 }

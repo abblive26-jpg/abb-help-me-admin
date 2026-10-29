@@ -8,6 +8,7 @@ import { Audit } from './pages/Audit';
 import { Content } from './pages/Content';
 import { Feedback } from './pages/Feedback';
 import { Login } from './pages/Login';
+import { MoodAnalysis } from './pages/MoodAnalysis';
 import { Overview } from './pages/Overview';
 import { Posts } from './pages/Posts';
 import { Reports } from './pages/Reports';
@@ -37,6 +38,7 @@ export function App() {
       <Route element={<Layout />}>
         <Route index element={<Overview />} />
         <Route path="wellbeing" element={<Wellbeing />} />
+        <Route path="mood" element={<MoodAnalysis />} />
         <Route path="feedback" element={<Feedback />} />
         <Route path="reports" element={<Reports />} />
         <Route path="posts" element={<Posts />} />

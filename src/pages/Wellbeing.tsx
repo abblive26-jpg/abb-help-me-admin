@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BarList, StackedBars } from '../components/charts/Charts';
+import { BarList, DonutChart, StackedBars } from '../components/charts/Charts';
 import { Card, Empty, ErrorBox, Kpi, Loading, Notice, PageHead, Seg } from '../components/ui';
 import { api, type GroupStat } from '../lib/api';
 import { num, pct } from '../lib/format';
@@ -43,6 +43,11 @@ export function Wellbeing() {
             <Kpi alert={change != null && change >= 10} label="Low days this week" value={pct(w.low_share_7d)}
               sub={change == null ? 'not enough people to compare' : `${change > 0 ? '+' : ''}${change} points vs the week before`} />
           </div>
+
+          <Card title="Mood mix" subtitle="All check-ins in the period">
+            <DonutChart caption="Mood mix" centerLabel="check-ins"
+              slices={MOODS.map((m) => ({ key: m, label: MOOD_LABEL[m], value: w.moods?.[m] ?? 0, color: `var(--mood-${m})` })).filter((s) => s.value > 0)} />
+          </Card>
 
           <Card title="Mood by week" subtitle="Share of check-ins at each mood. Weeks with fewer than 5 people are left out.">
             {w.weekly?.length ? (
