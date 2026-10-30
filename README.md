@@ -74,7 +74,7 @@ After changing environment variables on Vercel, redeploy: they are built into th
 Sign in as the admin, open **Account → Change password**, and do the same for the viewer account.
 
 ## Look and feel
-- Light, dark or match-the-device: the three buttons at the top right (the choice is remembered in the browser).
+- Light is the default. The Light / Dark / Auto switch at the top right (and on the sign-in page) changes it; Auto follows the device's own setting. The choice is remembered in the browser.
 - The menu button at the top left collapses the sidebar on a computer and opens it as a drawer on a phone.
 - Pie charts show shares (mood mix, posts by type, members by role, feedback by category); each has a legend, hover details
   and a "View as table" fallback. Pies with many slices fold the smallest into "Other".

@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { ThemeSwitch } from './components/ThemeSwitch';
 import { Loading } from './components/ui';
 import { useAuth } from './lib/auth';
 import { configured } from './lib/supabase';
@@ -22,6 +23,7 @@ export function App() {
   if (!configured) {
     return (
       <div className="login">
+        <div className="login-theme"><ThemeSwitch /></div>
         <div className="card">
           <h1>Not connected</h1>
           <p className="muted">Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> (locally in <code>.env</code>, on Vercel under

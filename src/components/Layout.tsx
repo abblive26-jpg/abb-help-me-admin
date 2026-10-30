@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
 import { Icon, type IconName } from './icons';
-import { applyTheme, getTheme, type Theme } from '../lib/theme';
+import { ThemeSwitch } from './ThemeSwitch';
 import { Badge } from './ui';
 
 const NAV: { group: string; items: { to: string; label: string; icon: IconName; count?: 'reports' | 'people' }[] }[] = [
@@ -31,7 +31,6 @@ export function Layout() {
   const { session, role, signOut } = useAuth();
   const wide = () => window.matchMedia('(min-width: 901px)').matches;
   const [open, setOpen] = useState(wide);
-  const [theme, setTheme] = useState<Theme>(getTheme);
   const loc = useLocation();
 
   // On a phone the menu starts closed and closes after a choice; on a wide screen it starts open and the button collapses it.
@@ -42,7 +41,6 @@ export function Layout() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
   useEffect(() => { if (!wide()) setOpen(false); }, [loc.pathname]);
-  const pick = (t: Theme) => { setTheme(t); applyTheme(t); };
   const { data: o } = useLoad(() => api.overview(), [loc.pathname]);
   const counts = { reports: o?.reported_posts ?? 0, people: o?.reported_people ?? 0 };
 
@@ -76,11 +74,7 @@ export function Layout() {
           <button className="btn ghost menu-btn" onClick={() => setOpen((v) => !v)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="main-nav"><Icon name="menu" /></button>
           <div className="small muted" style={{ flex: 1 }} />
           <div className="toolbar">
-            <div className="theme" role="group" aria-label="Colour theme">
-              {([['light', 'sun', 'Light'], ['system', 'monitor', 'Match device'], ['dark', 'moon', 'Dark']] as const).map(([t, ic, name]) => (
-                <button key={t} aria-pressed={theme === t} aria-label={name} title={name} onClick={() => pick(t)}><Icon name={ic} /></button>
-              ))}
-            </div>
+            <ThemeSwitch />
             <Badge tone={role === 'admin' ? 'brand' : undefined}>{role === 'admin' ? 'Admin' : 'Viewer · read only'}</Badge>
             <span className="small muted who" style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' }}>{session?.user.email}</span>
             <button className="btn sm" onClick={() => void signOut()}><Icon name="logout" />Sign out</button>

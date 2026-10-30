@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { ThemeSwitch } from '../components/ThemeSwitch';
 import { ErrorBox } from '../components/ui';
 import { useAuth } from '../lib/auth';
 
@@ -18,6 +19,7 @@ export function Login() {
 
   return (
     <div className="login">
+      <div className="login-theme"><ThemeSwitch /></div>
       <form className="card" onSubmit={submit}>
         <div className="brand" style={{ padding: 0 }}>
           <div className="brand-mark" aria-hidden>AH</div>

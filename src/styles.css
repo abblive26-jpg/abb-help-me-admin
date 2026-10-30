@@ -211,9 +211,13 @@ details.table-view summary { cursor: pointer; font-size: 12px; color: var(--mute
 
 /* theme toggle */
 .theme { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 7px; overflow: hidden; }
-.theme button { border: 0; background: var(--surface); color: var(--muted); width: 32px; height: 30px; display: grid; place-items: center; cursor: pointer; }
+.theme button { border: 0; background: var(--surface); color: var(--text-2); min-width: 32px; height: 30px; padding: 0 9px; display: inline-flex; gap: 6px; align-items: center; justify-content: center; cursor: pointer; font: inherit; font-size: 12px; font-weight: 550; }
+.theme button:hover { background: var(--hover); }
 .theme button + button { border-left: 1px solid var(--border-strong); }
 .theme button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
+@media (max-width: 700px) { .theme button span { display: none; } .theme button { padding: 0; width: 32px; } }
+.login { position: relative; }
+.login-theme { position: absolute; top: 16px; right: 16px; }
 .theme svg { width: 15px; height: 15px; }
 
 /* donut */
