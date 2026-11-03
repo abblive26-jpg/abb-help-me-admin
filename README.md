@@ -33,10 +33,11 @@ In Supabase → **SQL Editor**, run these two files from the app project (`ABBHE
 1. `setup.sql` again, all of it. It is safe to re-run, and its last section adds the admin functions.
 2. `seed_admin_users.sql`. This creates the two staff accounts above (edit the passwords in the file first if you like).
 
-**Optional demo data for the wellbeing charts.** With only a handful of real users every group is under 5 people, so the
-mood screens stay blank by design. To see them working, run `seed_demo_wellbeing.sql` (same folder): it adds 84 demo accounts
-across 12 roles with about 60 days of made-up check-ins. It adds no posts and the accounts cannot sign in. Remove it before real
-use with `delete from auth.users where email like 'demo.%@outlook.com';`.
+**No sample data.** The dashboard shows only real activity. Groups of fewer than 5 people are hidden by design, so the mood charts
+fill in as more colleagues use the app. People who have not signed in yet appear in **Users** with no name or role.
+
+**Locked out?** An admin opens the person in **Users → Reset password**. The console generates a new starting password and shows it
+once; the person is signed out everywhere and must choose their own at next sign-in.
 
 ### 2. Run it on your computer (optional)
 ```bash

@@ -4,6 +4,7 @@ import { Badge, Card, Drawer, Empty, ErrorBox, Loading, Notice, PageHead, Pager,
 import { api, type UserRow } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { ago, date, downloadCsv } from '../lib/format';
+import { startingPassword } from '../lib/password';
 import { EXPERIENCE, ROLES, label } from '../lib/labels';
 import { useLoad } from '../lib/useLoad';
 
@@ -24,7 +25,7 @@ export function Users() {
         actions={<button className="btn" disabled={!data?.length} onClick={() => downloadCsv('users', (data ?? []).map(({ total: _t, ...r }) => r) as unknown as Record<string, unknown>[])}><Icon name="download" />CSV</button>} />
       <Card pad={false}>
         <div className="card-head">
-          <input className="input" placeholder="Search email or name" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search users" style={{ width: 280 }} />
+          <input className="input" placeholder="Search email, name or username" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search users" style={{ width: 280 }} />
           <span className="small muted num">{total} accounts</span>
         </div>
         {error ? <div className="card-body"><ErrorBox message={error} /></div> : loading && !data ? <Loading /> : !data?.length ? <Empty>No users match.</Empty> : (
@@ -34,7 +35,7 @@ export function Users() {
               <tbody>
                 {data.map((u) => (
                   <tr key={u.id} className="clickable" tabIndex={0} onClick={() => setOpen(u)} onKeyDown={(e) => { if (e.key === 'Enter') setOpen(u); }}>
-                    <td><b>{u.display_name && u.display_name !== 'there' ? u.display_name : '—'}</b><div className="small muted">{u.email}</div></td>
+                    <td><b>{u.username ? `@${u.username}` : u.display_name && u.display_name !== 'there' ? u.display_name : '—'}</b><div className="small muted">{u.email}</div></td>
                     <td>{label(ROLES, u.role)}</td>
                     <td>{label(EXPERIENCE, u.experience)}</td>
                     <td className="r num">{u.posts}</td>
@@ -65,6 +66,7 @@ function UserDrawer({ user, onClose, onChanged }: { user: UserRow; onClose: () =
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [suspended, setSuspended] = useState(user.suspended);
+  const [issued, setIssued] = useState<string | null>(null);
   const staff = !!user.staff_role;
 
   const save = async () => {
@@ -81,6 +83,7 @@ function UserDrawer({ user, onClose, onChanged }: { user: UserRow; onClose: () =
       </div>
       {!editing ? (
         <dl className="kv">
+          <dt>Username</dt><dd>{user.username ? `@${user.username}` : '—'}</dd>
           <dt>Display name</dt><dd>{user.display_name && user.display_name !== 'there' ? user.display_name : '—'}</dd>
           <dt>Role</dt><dd>{label(ROLES, user.role)}</dd>
           <dt>Experience</dt><dd>{label(EXPERIENCE, user.experience)}</dd>
@@ -106,6 +109,14 @@ function UserDrawer({ user, onClose, onChanged }: { user: UserRow; onClose: () =
             <button className="btn" onClick={() => setEditing(false)} disabled={busy}>Cancel</button></div>
         </div>
       )}
+      {issued ? (
+        <Notice tone="warn">
+          <b>New starting password for {user.email}:</b>{' '}
+          <code style={{ fontSize: 15, userSelect: 'all' }}>{issued}</code>{' '}
+          <button className="btn sm" onClick={() => { void navigator.clipboard?.writeText(issued); }}>Copy</button>
+          <div className="small">Share it with them privately. It is shown only now and is not stored anywhere readable.</div>
+        </Notice>
+      ) : null}
       <Notice>Wellbeing check-ins, saved items and private messages belong to the person and are not shown here.</Notice>
 
       {isAdmin && !staff ? (
@@ -119,6 +130,15 @@ function UserDrawer({ user, onClose, onChanged }: { user: UserRow; onClose: () =
               confirm: suspended ? 'Lift suspension' : 'Suspend', danger: !suspended, needReason: true,
               run: async (r) => { await api.setSuspended(user.id, !suspended, r); setSuspended(!suspended); onChanged(); },
             })}><Icon name="ban" />{suspended ? 'Lift suspension' : 'Suspend'}</button>
+            <button className="btn" onClick={() => {
+              const pw = startingPassword();
+              ask({
+                title: 'Reset this password?',
+                message: `${user.email} is signed out everywhere and gets a new starting password, shown once on the next screen. They must choose their own password the next time they sign in.`,
+                confirm: 'Reset password', needReason: true,
+                run: async (r) => { await api.resetPassword(user.id, pw, r); setIssued(pw); onChanged(); },
+              });
+            }}><Icon name="key" />Reset password</button>
             <button className="btn danger" onClick={() => ask({
               title: 'Delete this account?',
               message: `${user.email} and everything they created (posts, comments, votes, messages, check-ins, photos) are permanently deleted. This cannot be undone.`,

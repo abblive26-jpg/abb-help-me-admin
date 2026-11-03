@@ -41,7 +41,7 @@ export interface Breakdowns {
 }
 
 export interface UserRow {
-  id: string; email: string; display_name: string | null; role: string | null; experience: string | null;
+  id: string; email: string; display_name: string | null; username: string | null; role: string | null; experience: string | null;
   created_at: string; last_sign_in_at: string | null; suspended: boolean; staff_role: StaffRole | null;
   posts: number; comments: number; reports_against: number; chat_reports_against: number; total: number;
 }
@@ -116,6 +116,8 @@ export const api = {
     rpc<void>('admin_set_suspended', { p_user: userId, p_suspended: suspended, p_reason: reason }),
   updateUser: (userId: string, displayName: string, role: string, experience: string) =>
     rpc<void>('admin_update_user', { p_user: userId, p_display_name: displayName, p_role: role, p_experience: experience }),
+  resetPassword: (userId: string, password: string, reason: string) =>
+    rpc<void>('admin_reset_password', { p_user: userId, p_password: password, p_reason: reason }),
   deleteUser: async (userId: string, reason: string) => {
     // Remove the person's photos first; the account can no longer be matched to them afterwards.
     try {
