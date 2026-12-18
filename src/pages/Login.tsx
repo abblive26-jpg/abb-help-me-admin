@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Brand } from '../components/Brand';
 import { ThemeSwitch } from '../components/ThemeSwitch';
 import { ErrorBox } from '../components/ui';
 import { useAuth } from '../lib/auth';
@@ -21,10 +22,7 @@ export function Login() {
     <div className="login">
       <div className="login-theme"><ThemeSwitch /></div>
       <form className="card" onSubmit={submit}>
-        <div className="brand" style={{ padding: 0 }}>
-          <div className="brand-mark" aria-hidden>AH</div>
-          <div><b>ABB Help Me</b><span>Admin console</span></div>
-        </div>
+        <Brand flush />
         <div>
           <h1>Sign in</h1>
           <p className="muted small" style={{ margin: '4px 0 0' }}>Staff access only. Activity in this console is recorded.</p>

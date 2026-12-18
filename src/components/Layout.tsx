@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
 import { useLoad } from '../lib/useLoad';
+import { Brand } from './Brand';
 import { Icon, type IconName } from './icons';
 import { ThemeSwitch } from './ThemeSwitch';
 import { Badge } from './ui';
@@ -48,10 +49,7 @@ export function Layout() {
     <div className={`shell ${open ? 'nav-open' : 'nav-closed'}`}>
       {open ? <button className="nav-scrim" aria-label="Close menu" onClick={() => setOpen(false)} /> : null}
       <nav id="main-nav" className={`sidebar${open ? ' open' : ''}`} aria-label="Main">
-        <div className="brand">
-          <div className="brand-mark" aria-hidden>AH</div>
-          <div><b>ABB Help Me</b><span>Admin console</span></div>
-        </div>
+        <Brand />
         {NAV.map((g) => (
           <div key={g.group}>
             <div className="nav-group">{g.group}</div>
