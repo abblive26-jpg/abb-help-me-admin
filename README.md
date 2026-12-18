@@ -4,12 +4,19 @@ Web dashboard for ABB staff to run the ABB Help Me app: usage, anonymous wellbei
 users, employee feedback, resources and an audit trail. React + Vite + TypeScript, deployed as a static site
 (free on Vercel), talking directly to the app's Supabase project.
 
+## Live Deployments
+
+- **Admin Console (Vercel):** <https://abb-help-me-admin-xi.vercel.app>
+- **Employee Web App (Vercel):** <https://abbhelpmewebapp.vercel.app>
+
 ## Two roles
 
-| Role | Sign-in (change the passwords after the first login) | Can do |
+| Role | Account (credentials kept locally in `supabase/seed_admin_users.sql`) | Can do |
 | --- | --- | --- |
-| **Admin** | `admin@abbhelpme.app` / `AbbAdmin#2026` | See everything below. Edit, suspend and delete users. Delete posts and comments, clear reports. Edit resources and community leaders. |
-| **Viewer** (sub-admin) | `viewer@abbhelpme.app` / `AbbViewer#2026` | See everything below. Cannot change anything. |
+| **Admin** | `admin@abbhelpme.app` | See everything below. Edit, suspend and delete users. Delete posts and comments, clear reports. Edit resources and community leaders. |
+| **Viewer** (sub-admin) | `viewer@abbhelpme.app` | See everything below. Cannot change anything. |
+
+> Staff passwords are generated/provisioned privately in the git-ignored `supabase/seed_admin_users.sql` file and never stored in GitHub. Change initial passwords after first sign-in under **Account → Change password**.
 
 The database enforces these roles: a viewer's request to delete something is refused by Supabase, whatever the browser sends.
 
